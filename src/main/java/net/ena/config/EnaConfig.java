@@ -48,14 +48,30 @@ public final class EnaConfig {
         return load(configPath());
     }
 
-    static boolean load(Path path) {
+    static synchronized boolean load(Path path) {
         try {
             EnaConfig loaded;
             if (Files.notExists(path)) {
                 loaded = new EnaConfig();
                 AtomicFiles.writeString(path, toCommentedJson(loaded));
             } else {
-                loaded = parse(Files.readString(path));
+                String raw = Files.readString(path);
+                String json = stripJsonComments(raw);
+                JsonObject object = readObject(json);
+                loaded = parseOptions(object);
+                if (!object.has("wolfFireProtection")) {
+                    // The comment mask preserves offsets into the original file.
+                    int insertion = json.indexOf('{') + 1;
+                    String lineEnd = raw.contains("\r\n") ? "\r\n" : "\n";
+                    String addition = lineEnd
+                            + "  // Protect tamed wolves wearing Netherite Plated Wolf Armor from fire and lava. Disabled by default." + lineEnd
+                            + "  \"wolfFireProtection\": false" + (object.isEmpty() ? "" : ",") + lineEnd;
+                    try {
+                        AtomicFiles.writeString(path, raw.substring(0, insertion) + addition + raw.substring(insertion));
+                    } catch (IOException exception) {
+                        LOGGER.warn("[EnhancedNetheriteArmour] Could not add wolfFireProtection to the config. Using the saved settings with wolf protection disabled.", exception);
+                    }
+                }
             }
             instance = loaded;
             LOGGER.debug("[EnhancedNetheriteArmour] Config loaded.");
@@ -68,11 +84,18 @@ public final class EnaConfig {
     }
 
     static EnaConfig parse(String rawConfig) {
-        JsonElement root = GSON.fromJson(stripJsonComments(rawConfig), JsonElement.class);
+        return parseOptions(readObject(stripJsonComments(rawConfig)));
+    }
+
+    private static JsonObject readObject(String json) {
+        JsonElement root = GSON.fromJson(json, JsonElement.class);
         if (root == null || !root.isJsonObject()) {
             throw new JsonParseException("Config must be a JSON object.");
         }
-        JsonObject object = root.getAsJsonObject();
+        return root.getAsJsonObject();
+    }
+
+    private static EnaConfig parseOptions(JsonObject object) {
         for (String key : new String[]{"enabled", "useLuckPerms", "allowPlayerToggle",
                 "armoredElytraSupport", "horseFireProtection", "wolfFireProtection"}) {
             if (object.has(key) && (!object.get(key).isJsonPrimitive()
@@ -89,7 +112,7 @@ public final class EnaConfig {
         return instance.copy();
     }
 
-    public static void applyEditedConfig(EnaConfig editedConfig) {
+    public static synchronized void applyEditedConfig(EnaConfig editedConfig) {
         EnaConfig normalized = editedConfig == null ? new EnaConfig() : editedConfig.copy();
         normalized.normalize();
         try {
@@ -138,7 +161,7 @@ public final class EnaConfig {
         appendComment(sb, "This is a global server-side toggle and is not controlled per player.");
         appendProperty(sb, "horseFireProtection", config.horseFireProtection, true);
 
-        appendComment(sb, "Protect tamed wolves of any variant from fire and help them swim in lava while wearing Wolf Armor.");
+        appendComment(sb, "Protect tamed wolves from fire and help them swim in lava while wearing Netherite Plated Wolf Armor.");
         appendComment(sb, "Disabled by default. Applies to all players' tamed wolves.");
         appendProperty(sb, "wolfFireProtection", config.wolfFireProtection, false);
         sb.append("}\n");
@@ -158,7 +181,7 @@ public final class EnaConfig {
     }
 
     private static String stripJsonComments(String input) {
-        StringBuilder sb = new StringBuilder(input.length());
+        StringBuilder sb = new StringBuilder(input);
         boolean inString = false;
         boolean escaping = false;
         boolean inLineComment = false;
@@ -171,21 +194,24 @@ public final class EnaConfig {
             if (inLineComment) {
                 if (current == '\n' || current == '\r') {
                     inLineComment = false;
-                    sb.append(current);
+                } else {
+                    sb.setCharAt(i, ' ');
                 }
                 continue;
             }
 
             if (inBlockComment) {
+                if (current != '\n' && current != '\r') {
+                    sb.setCharAt(i, ' ');
+                }
                 if (current == '*' && next == '/') {
                     inBlockComment = false;
-                    i++;
+                    sb.setCharAt(++i, ' ');
                 }
                 continue;
             }
 
             if (inString) {
-                sb.append(current);
                 if (escaping) {
                     escaping = false;
                 } else if (current == '\\') {
@@ -198,25 +224,23 @@ public final class EnaConfig {
 
             if (current == '"') {
                 inString = true;
-                sb.append(current);
                 continue;
             }
 
             if (current == '/' && next == '/') {
-                sb.append(' ');
+                sb.setCharAt(i, ' ');
                 inLineComment = true;
-                i++;
+                sb.setCharAt(++i, ' ');
                 continue;
             }
 
             if (current == '/' && next == '*') {
-                sb.append(' ');
+                sb.setCharAt(i, ' ');
                 inBlockComment = true;
-                i++;
+                sb.setCharAt(++i, ' ');
                 continue;
             }
 
-            sb.append(current);
         }
 
         if (inBlockComment) {

@@ -1,6 +1,7 @@
 package net.ena.util;
 
 import net.ena.config.EnaConfig;
+import net.ena.recipe.WolfArmorPlatingRecipe;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.equine.Horse;
@@ -27,6 +28,6 @@ public final class AnimalLavaProtection {
     public static boolean isProtectedWolf(Wolf wolf) {
         EnaConfig config = EnaConfig.get();
         return config.enabled && config.wolfFireProtection && wolf.isTame()
-                && wolf.getItemBySlot(EquipmentSlot.BODY).is(Items.WOLF_ARMOR);
+                && WolfArmorPlatingRecipe.isPlated(wolf.getItemBySlot(EquipmentSlot.BODY));
     }
 }

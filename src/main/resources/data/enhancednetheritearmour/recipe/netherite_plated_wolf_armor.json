@@ -1,0 +1,10 @@
+{
+  "type": "enhancednetheritearmour:netherite_plated_wolf_armor",
+  "result": {
+    "id": "minecraft:wolf_armor",
+    "components": {
+      "minecraft:damage_resistant": {"types": "#minecraft:is_fire"},
+      "minecraft:lore": [{"text": "Netherite Plated", "color": "red", "italic": false}]
+    }
+  }
+}

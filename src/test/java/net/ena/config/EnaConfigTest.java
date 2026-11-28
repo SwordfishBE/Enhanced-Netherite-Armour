@@ -44,7 +44,7 @@ class EnaConfigTest {
     @Test
     void commentsDoNotBreakQuotedStringsAndValidFilesAreNotRewritten() throws Exception {
         Path path = directory.resolve("ena.json");
-        String text = "// settings\n{\"enabled\":false, /* note */ \"note\":\"https://example.test/*text*/\"}";
+        String text = "// settings\n{\"enabled\":false, \"wolfFireProtection\":false, /* note */ \"note\":\"https://example.test/*text*/\"}";
         Files.writeString(path, text);
         assertTrue(EnaConfig.load(path));
         assertFalse(EnaConfig.get().enabled);
@@ -54,8 +54,37 @@ class EnaConfigTest {
     }
 
     @Test
-    void enabledWolfProtectionSurvivesLoadingAndEditorCopy() {
-        assertTrue(EnaConfig.parse("{\"wolfFireProtection\":true}").copy().wolfFireProtection);
+    void addsWolfOptionOnceAndPreservesExistingSettingsAndComments() throws Exception {
+        Path path = directory.resolve("ena.json");
+        String original = "/* old { config */\r\n{\r\n  // operator settings\r\n"
+                + "  \"horseFireProtection\": false, \"extra\": {\"note\": \"https://example.test\"}\r\n}\r\n";
+        Files.writeString(path, original);
+        assertTrue(EnaConfig.load(path));
+        assertFalse(EnaConfig.get().horseFireProtection);
+        assertFalse(EnaConfig.get().wolfFireProtection);
+        String migrated = Files.readString(path);
+        assertTrue(migrated.contains("\"wolfFireProtection\": false,\r\n"));
+        assertEquals(original, migrated.replaceFirst("\\r\\n  // Protect tamed wolves[^\\r]*\\r\\n  \"wolfFireProtection\": false,\\r\\n", ""));
+        assertTrue(EnaConfig.load(path));
+        assertEquals(migrated, Files.readString(path));
+    }
+
+    @Test
+    void addsWolfOptionToEmptyObjectWithoutTrailingComma() throws Exception {
+        Path path = directory.resolve("ena.json");
+        Files.writeString(path, "{ /* keep */ }");
+        assertTrue(EnaConfig.load(path));
+        assertFalse(EnaConfig.parse(Files.readString(path)).wolfFireProtection);
+    }
+
+    @Test
+    void enabledWolfProtectionSurvivesLoadingAndEditorCopy() throws Exception {
+        Path path = directory.resolve("ena.json");
+        String original = "{\"wolfFireProtection\":true}";
+        Files.writeString(path, original);
+        assertTrue(EnaConfig.load(path));
+        assertTrue(EnaConfig.loadForEditing().wolfFireProtection);
+        assertEquals(original, Files.readString(path));
     }
 
     @Test

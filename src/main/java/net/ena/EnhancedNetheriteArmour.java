@@ -5,6 +5,7 @@ import net.ena.config.EnaConfig;
 import net.ena.effect.ArmorEffectService;
 import net.ena.permission.PermissionManager;
 import net.ena.player.PlayerToggleManager;
+import net.ena.recipe.WolfArmorPlatingRecipe;
 import net.ena.util.ModrinthUpdateChecker;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -34,6 +35,7 @@ public final class EnhancedNetheriteArmour implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        WolfArmorPlatingRecipe.register();
         EnaConfig.load();
         PermissionManager.refreshState(EnaConfig.get());
         PLAYER_TOGGLE_MANAGER.load();

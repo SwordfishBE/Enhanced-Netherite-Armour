@@ -7,7 +7,7 @@
 
 Give Netherite gear the extra heat-proof edge it deserves, for both players and their dogs and horses.
 
-**Enhanced Netherite Armour** is a simple Fabric mod that grants **Fire Resistance** while a player is wearing a full Netherite armor set, and can also protect horses wearing Netherite Horse Armor from fire and sinking into lava.
+**Enhanced Netherite Armour** is a simple Fabric mod that grants **Fire Resistance** while a player is wearing a full Netherite armor set, and can also protect Horses wearing Netherite Horse Armor and Tamed Wolfs wearing Netherite Plated Armor (new recipe) from fire and sinking into lava.
 
 For players, wear all four pieces:
 
@@ -32,7 +32,7 @@ Remove any one of those pieces, and the effect is removed again.
 - Optional Cloth Config screen when Cloth Config is installed
 - Optional compatibility with Armored Elytra and supported armored elytra datapacks
 - Optional Fire Resistance for horses wearing Netherite Horse Armor
-- Optional Fire Resistance for dogs wearing Armor
+- Optional Fire Resistance for tamed wolfs wearing Armor
 
 ---
 
@@ -77,20 +77,23 @@ Important:
 
 ---
 
+## 🐺 Netherite Plated Wolf Armor
+
+Put Wolf Armor in the base slot of a Smithing Table and one Netherite Ingot in the addition slot.
+Leave the template slot empty.
+The upgrade retains the armor's name, color, and durability and adds the red **Netherite Plated** tooltip. 
+The dropped armor survives fire and lava even when wolf protection is disabled.
+Combining two damaged Wolf Armor pieces in the crafting grid keeps the plating if either piece is plated.
+The vanilla repair still removes dye and custom names. To keep the color, repair the armor with an Armadillo Scute while your wolf is sitting.
+  
+---
+
 ## 🎮 Commands
 
-- `/ena`  
-  Shows the current armor and toggle status
-
-- `/ena enable`  
-  Enables the effect for the player when player toggles are allowed
-
-- `/ena disable`  
-  Disables the effect for the player when player toggles are allowed. The toggle commands may remain visible when disabled in the config, but execution is rejected.
-
-- `/ena reload`  
-  Reloads the config file  
-  OP only
+- `/ena` - Shows the current armor and toggle status
+- `/ena enable` - Enables the effect for the player when player toggles are allowed
+- `/ena disable` - Disables the effect for the player when player toggles are allowed.
+- `/ena reload` - Reloads the config file (OP Only)
 
 ---
 
@@ -115,57 +118,6 @@ If LuckPerms support is disabled, the mod falls back to normal open access behav
 The config file is written as commented JSON:
 
 - `config/enhancednetheritearmour.json`
-
-Available options:
-
-- `enabled`  
-  Master switch for the mod
-
-- `useLuckPerms`  
-  Enables LuckPerms permission checks when LuckPerms is installed
-
-- `allowPlayerToggle`  
-  Lets players use `/ena enable` and `/ena disable`
-
-- `armoredElytraSupport`  
-  Enables support for Armored Elytra items and supported datapack formats
-
-- `horseFireProtection`  
-  Gives Fire Resistance to horses wearing Netherite Horse Armor
-  
----
-
-## Wolf Fire Protection
-
-Set `"wolfFireProtection": true` in `config/enhancednetheritearmour.json` and run `/ena reload` as an operator to enable this feature. The option defaults to `false` and can be added to an existing config.
-
-Tamed wolves of every variant are protected from fire and lava while wearing Wolf Armor. They rise to the lava surface and can swim through it. Removing the armor removes ENA's protection.
-
-## ‼️ Optional Client Integration
-
-The mod supports **Mod Menu** integration.
-
-The config editor requires a compatible **Cloth Config**.
-
-This means:
-
-- Singleplayer with Mod Menu + compatible Cloth Config: full config screen
-- Dedicated server: works normally without Cloth Config
-- Client with missing or older Cloth Config: mod still works; the config button shows a notice
-
----
-
-## ❓ Why This Mod?
-
-Netherite is built for the Nether. Walking into lava with a full set should feel a little more rewarding.
-
-Enhanced Netherite Armour keeps the idea simple, vanilla-friendly, and server-friendly:
-
-- one effect
-- one clear armor rule
-- lightweight config
-- optional permissions
-- optional compatibility support
 
 ---
 

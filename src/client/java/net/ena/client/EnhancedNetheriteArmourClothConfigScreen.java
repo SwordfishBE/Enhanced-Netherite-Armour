@@ -56,7 +56,7 @@ public final class EnhancedNetheriteArmourClothConfigScreen {
 
         general.addEntry(entries.startBooleanToggle(Component.literal("Wolf Fire Protection"), config.wolfFireProtection)
                 .setDefaultValue(false)
-                .setTooltip(Component.literal("Protect tamed wolves wearing Wolf Armor from fire and help them swim in lava."))
+                .setTooltip(Component.literal("Protect tamed wolves wearing Netherite Plated Wolf Armor from fire and lava."))
                 .setSaveConsumer(value -> config.wolfFireProtection = value)
                 .build());
 

@@ -10,3 +10,7 @@ pluginManagement {
 }
 
 rootProject.name = "EnhancedNetheriteArmour"
+
+// The full-project source ZIP also needs the Git metadata files.
+org.apache.tools.ant.DirectoryScanner.removeDefaultExclude('**/.gitattributes')
+org.apache.tools.ant.DirectoryScanner.removeDefaultExclude('**/.gitignore')

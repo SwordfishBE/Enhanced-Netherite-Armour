@@ -51,6 +51,28 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    systemProperty 'ena.test.minecraftVersion', project.minecraft_version
+}
+
+def sourceZip = tasks.register('sourceZip', Zip) {
+    group = 'distribution'
+    description = 'Packages the full GitHub-ready project source.'
+    archiveClassifier = 'source'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    from(layout.projectDirectory) {
+        include '.gitattributes', '.gitignore', 'AGENTS.md', 'build.gradle', 'gradle.properties',
+                'settings.gradle', 'gradlew', 'gradlew.bat', 'LICENSE', '*.md',
+                'gradle/wrapper/**', 'src/**', 'validation/**'
+    }
+    filesMatching('gradlew') {
+        permissions { unix('rwxr-xr-x') }
+    }
+}
+
+tasks.named('assemble') {
+    dependsOn sourceZip
 }
 
 if (project.hasProperty('clientTests')) {
