@@ -225,6 +225,11 @@ public final class HorseLavaTests {
         float original = horse.getPathfindingMalus(PathType.LAVA);
         helper.runAtTickTime(10, () -> {
             helper.assertTrue(horse.hasEffect(MobEffects.FIRE_RESISTANCE), "Protection was not applied");
+            horse.setPathfindingMalus(PathType.LAVA, 42.0F);
+        });
+        helper.runAtTickTime(11, () -> {
+            helper.assertValueEqual(horse.getPathfindingMalus(PathType.LAVA), PathType.WATER.getMalus(),
+                    "Protection must reapply changed path costs by the next tick");
             horse.setItemSlot(EquipmentSlot.BODY, ItemStack.EMPTY);
         });
         helper.runAtTickTime(12, () -> {

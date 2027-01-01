@@ -1,0 +1,45 @@
+import java.nio.charset.StandardCharsets
+import java.util.zip.ZipInputStream
+
+allprojects {
+    tasks.register('snapshotDependencyAudit') {
+        dependsOn 'jar'
+        doLast {
+            def configurationsToScan = ['compileClasspath', 'runtimeClasspath', 'clientCompileClasspath',
+                                        'clientRuntimeClasspath', 'testRuntimeClasspath', 'gametestRuntimeClasspath']
+            def archives = configurationsToScan.collectMany { name ->
+                configurations.findByName(name)?.files?.toList() ?: []
+            }.toSet()
+            archives.add(tasks.named('jar').get().archiveFile.get().asFile)
+            def forbidden = ~/fabric-permissions-api(?:-v0|-0\.)|me[.\/]lucko[.\/]fabric[.\/]api[.\/]permissions[.\/]v0|SharedSuggestionProvider/
+            def matches = []
+            int scannedArchives = 0
+            int scannedClasses = 0
+            Closure scan
+            scan = { InputStream input, String path ->
+                scannedArchives++
+                if ((path =~ forbidden).find()) matches.add(path)
+                new ZipInputStream(input).withCloseable { zip ->
+                    for (def entry = zip.nextEntry; entry != null; entry = zip.nextEntry) {
+                        String name = entry.name
+                        if (name.endsWith('.jar')) {
+                            scan(new ByteArrayInputStream(zip.readAllBytes()), "${path}!/${name}")
+                        } else if (name.endsWith('.class') || name.endsWith('fabric.mod.json')) {
+                            if (name.endsWith('.class')) scannedClasses++
+                            String content = new String(zip.readAllBytes(), StandardCharsets.ISO_8859_1)
+                            if ((name =~ forbidden).find() || (content =~ forbidden).find()) {
+                                matches.add("${path}!/${name}")
+                            }
+                        }
+                    }
+                }
+            }
+            def jars = archives.findAll { it.isFile() && it.name.endsWith('.jar') }
+            jars.each { scan(it.newInputStream(), it.name) }
+            println "Scanned ${jars.size()} resolved/release JARs (${scannedArchives} including nested), ${scannedClasses} class entries"
+            if (!matches.isEmpty()) {
+                throw new GradleException('Legacy permissions API or removed class references:\n' + matches.join('\n'))
+            }
+        }
+    }
+}

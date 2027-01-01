@@ -6,6 +6,7 @@
     "EntityMixin",
     "GroundPathNavigationMixin",
     "MobEffectInstanceMixin",
+    "MobPathfindingMalusAccessor",
     "LivingEntityMixin",
     "RepairItemRecipeMixin",
     "WalkNodeEvaluatorMixin",

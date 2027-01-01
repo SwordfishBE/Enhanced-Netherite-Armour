@@ -2,6 +2,7 @@ package net.ena.effect;
 
 import net.ena.EnhancedNetheriteArmour;
 import net.ena.config.EnaConfig;
+import net.ena.mixin.MobPathfindingMalusAccessor;
 import net.ena.permission.PermissionManager;
 import net.ena.util.ArmoredElytraSupport;
 import net.ena.util.AnimalLavaProtection;
@@ -162,10 +163,22 @@ public final class ArmorEffectService {
 
     private void enableLavaPathing(Mob animal) {
         managedAnimalPathing.computeIfAbsent(animal.getUUID(), ignored -> AnimalPathingMalus.capture(animal));
-        animal.setPathfindingMalus(PathType.LAVA, PathType.WATER.getMalus());
-        animal.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, PathType.WATER_BORDER.getMalus());
-        animal.setPathfindingMalus(PathType.WATER, PathType.WATER.getMalus());
-        animal.setPathfindingMalus(PathType.WATER_BORDER, PathType.WATER_BORDER.getMalus());
+        setMalusIfChanged(animal, PathType.LAVA, PathType.WATER.getMalus());
+        setMalusIfChanged(animal, PathType.FIRE_IN_NEIGHBOR, PathType.WATER_BORDER.getMalus());
+        setMalusIfChanged(animal, PathType.WATER, PathType.WATER.getMalus());
+        setMalusIfChanged(animal, PathType.WATER_BORDER, PathType.WATER_BORDER.getMalus());
+    }
+
+    private static void setMalusIfChanged(Mob animal, PathType type, float value) {
+        if (Float.compare(localMalus(animal, type), value) != 0) {
+            animal.setPathfindingMalus(type, value);
+        }
+    }
+
+    private static float localMalus(Mob animal, PathType type) {
+        // The vanilla getter can read the controlled vehicle's costs instead.
+        Float value = ((MobPathfindingMalusAccessor) animal).ena$getLocalPathfindingMalus().get(type);
+        return value != null ? value : type.getMalus();
     }
 
     private void restorePathing(Mob animal) {
@@ -228,17 +241,17 @@ public final class ArmorEffectService {
     private record AnimalPathingMalus(float lava, float fireInNeighbor, float water, float waterBorder) {
         private static AnimalPathingMalus capture(Mob horse) {
             return new AnimalPathingMalus(
-                    horse.getPathfindingMalus(PathType.LAVA),
-                    horse.getPathfindingMalus(PathType.FIRE_IN_NEIGHBOR),
-                    horse.getPathfindingMalus(PathType.WATER),
-                    horse.getPathfindingMalus(PathType.WATER_BORDER));
+                    localMalus(horse, PathType.LAVA),
+                    localMalus(horse, PathType.FIRE_IN_NEIGHBOR),
+                    localMalus(horse, PathType.WATER),
+                    localMalus(horse, PathType.WATER_BORDER));
         }
 
         private void restore(Mob horse) {
-            horse.setPathfindingMalus(PathType.LAVA, lava);
-            horse.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, fireInNeighbor);
-            horse.setPathfindingMalus(PathType.WATER, water);
-            horse.setPathfindingMalus(PathType.WATER_BORDER, waterBorder);
+            setMalusIfChanged(horse, PathType.LAVA, lava);
+            setMalusIfChanged(horse, PathType.FIRE_IN_NEIGHBOR, fireInNeighbor);
+            setMalusIfChanged(horse, PathType.WATER, water);
+            setMalusIfChanged(horse, PathType.WATER_BORDER, waterBorder);
         }
     }
 

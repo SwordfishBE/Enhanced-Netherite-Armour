@@ -1,10 +1,11 @@
 gradle.projectsEvaluated {
     def p = gradle.rootProject
-    def run = p.file('build/lava-tests/run')
+    def root = p.file("build/lava-tests/${p.minecraft_version}")
+    def run = new File(root, 'run')
     def compileTests = p.tasks.register('compileLavaGameTests', JavaCompile) {
         source p.fileTree('src/gametest/java') { include '**/*.java' }
         classpath = p.sourceSets.main.runtimeClasspath
-        destinationDirectory = p.file('build/lava-tests/classes')
+        destinationDirectory = new File(root, 'classes')
         javaCompiler = p.javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
         options.release = 25
         dependsOn p.tasks.named('classes')
@@ -12,7 +13,7 @@ gradle.projectsEvaluated {
     def testJar = p.tasks.register('lavaGameTestJar', Jar) {
         dependsOn compileTests
         archiveFileName = 'ena-lava-tests.jar'
-        destinationDirectory = p.file('build/lava-tests')
+        destinationDirectory = root
         from compileTests.flatMap { it.destinationDirectory }
         from p.file('src/gametest/resources')
     }
@@ -20,7 +21,7 @@ gradle.projectsEvaluated {
     p.tasks.named('runServer') {
         dependsOn testJar
         jvmArgs '-Dfabric-api.gametest', '-XX:ActiveProcessorCount=4',
-                "-Dfabric-api.gametest.report-file=${p.file('build/lava-tests/results.xml')}"
+                "-Dfabric-api.gametest.report-file=${new File(root, 'results.xml')}"
         maxHeapSize = '2G'
         doFirst {
             p.copy { from testJar; into new File(run, 'mods') }
